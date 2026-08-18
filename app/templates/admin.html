@@ -1,0 +1,426 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard Admin: Manajemen Dataset{% endblock %}
+
+{% block content %}
+<header class="border-b border-slate-200 dark:border-white/10 bg-white/80 dark:bg-black/50 backdrop-blur-md sticky top-0 z-50 transition-colors duration-300">
+    <div class="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+            <span class="material-symbols-outlined text-primary text-2xl">database</span>
+            <h1 class="text-lg font-bold tracking-tight">Klaten Kuliner <span
+                    class="text-primary/80 font-medium">Admin</span></h1>
+        </div>
+        <nav class="flex items-center gap-8">
+            <div class="flex items-center gap-2 text-xs font-semibold uppercase tracking-widest">
+                <span class="w-2 h-2 rounded-full {% if dataset_status == 'active' %}bg-green-500 shadow-[0_0_8px_rgba(34,197,94,0.6)]{% else %}bg-red-500 shadow-[0_0_8px_rgba(239,68,68,0.6)]{% endif %}"></span>
+                <a href="/admin" class="text-slate-600 dark:text-slate-400 hover:text-primary dark:hover:text-white transition-colors">Dataset</a>
+            </div>
+            <div class="flex items-center gap-2 text-xs font-semibold uppercase tracking-widest">
+                <span class="w-2 h-2 rounded-full {% if preprocessing_status == 'active' %}bg-green-500 shadow-[0_0_8px_rgba(34,197,94,0.6)]{% else %}bg-red-500 shadow-[0_0_8px_rgba(239,68,68,0.6)]{% endif %}"></span>
+                <a href="/admin" class="text-slate-600 dark:text-slate-400 hover:text-primary dark:hover:text-white transition-colors">Preprocessing</a>
+            </div>
+            <div class="flex items-center gap-2 text-xs font-semibold uppercase tracking-widest">
+                <span class="w-2 h-2 rounded-full {% if pbf_status == 'active' %}bg-green-500 shadow-[0_0_8px_rgba(34,197,94,0.6)]{% else %}bg-red-500 shadow-[0_0_8px_rgba(239,68,68,0.6)]{% endif %}"></span>
+                <a href="/admin" class="text-slate-600 dark:text-slate-400 hover:text-primary dark:hover:text-white transition-colors">PBF</a>
+            </div>
+            <div class="flex items-center gap-2 text-xs font-semibold uppercase tracking-widest">
+                <span class="w-2 h-2 rounded-full {% if cbf_status == 'active' %}bg-green-500 shadow-[0_0_8px_rgba(34,197,94,0.6)]{% else %}bg-red-500 shadow-[0_0_8px_rgba(239,68,68,0.6)]{% endif %}"></span>
+                <a href="/admin" class="text-slate-600 dark:text-slate-400 hover:text-primary dark:hover:text-white transition-colors">CBF</a>
+            </div>
+            <div class="flex items-center gap-2 text-xs font-semibold uppercase tracking-widest">
+                <span class="w-2 h-2 rounded-full {% if table_status == 'active' %}bg-green-500 shadow-[0_0_8px_rgba(34,197,94,0.6)]{% else %}bg-red-500 shadow-[0_0_8px_rgba(239,68,68,0.6)]{% endif %}"></span>
+                <a href="/admin" class="text-slate-600 dark:text-slate-400 hover:text-primary dark:hover:text-white transition-colors">Tabel</a>
+            </div>
+            <div class="flex items-center gap-2 text-xs font-semibold uppercase tracking-widest">
+                <span class="w-2 h-2 rounded-full {% if evaluasi_status == 'active' %}bg-green-500 shadow-[0_0_8px_rgba(34,197,94,0.6)]{% else %}bg-red-500 shadow-[0_0_8px_rgba(239,68,68,0.6)]{% endif %}"></span>
+                <a href="/admin/evaluasi" class="text-slate-600 dark:text-slate-400 hover:text-primary dark:hover:text-white transition-colors">Evaluasi</a>
+            </div>
+        </nav>
+        <div class="flex items-center gap-4">
+            <!-- Tombol Alih Tema -->
+            <button onclick="toggleTheme()" 
+                class="p-2 rounded-lg bg-slate-100 dark:bg-white/5 text-slate-500 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-white/10 hover:text-primary dark:hover:text-primary transition-all duration-300 focus:outline-none"
+                aria-label="Alih Tema">
+                <span class="material-symbols-outlined theme-toggle-icon text-[18px]">light_mode</span>
+            </button>
+            <a href="/logout"
+                class="px-4 py-1.5 flex items-center gap-1.5 rounded-lg border border-red-500/50 bg-red-500/10 hover:bg-red-500 hover:text-white text-red-500 text-[10px] font-bold uppercase tracking-tighter transition-colors">
+                <span class="material-symbols-outlined text-[14px]">logout</span>
+                Keluar
+            </a>
+        </div>
+    </div>
+</header>
+
+<main class="max-w-7xl mx-auto px-6 py-10 space-y-12">
+    <div class="space-y-1">
+        <h2 class="text-3xl font-extrabold tracking-tight">Manajemen Dataset</h2>
+        <p class="text-slate-600 dark:text-slate-400 text-sm">Kelola dataset dan optimalkan sistem rekomendasi kuliner
+            Klaten.</p>
+        <button onclick="openGuideModal()"
+            class="mt-4 inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-orange-500 text-orange-500 hover:bg-orange-500 hover:text-white transition-colors text-sm font-bold shadow-lg shadow-orange-500/10">
+            <span class="material-symbols-outlined text-[18px]">info</span>
+            Panduan Format Dataset
+        </button>
+    </div>
+
+    <section class="group">
+        <input type="file" id="dataset-input" accept=".csv" class="hidden">
+        <div id="dropzone"
+            class="relative rounded-xl border-2 border-dashed border-primary/40 bg-primary/5 p-12 transition-all hover:border-primary/80 hover:bg-primary/10 cursor-pointer flex flex-col items-center justify-center text-center gap-4">
+            <div class="w-16 h-16 rounded-full bg-primary/20 flex items-center justify-center mb-2">
+                <span class="material-symbols-outlined text-primary text-4xl">cloud_upload</span>
+            </div>
+            <div>
+                <h3 class="text-xl font-bold mb-1">Unggah Dataset</h3>
+                <p class="text-slate-600 dark:text-slate-400 text-sm">Seret dan lepaskan file <code
+                        class="text-primary bg-primary/10 px-1 rounded">.csv</code> Anda di sini atau klik untuk memilih
+                </p>
+            </div>
+            <button id="btn-select-file"
+                class="mt-4 px-6 py-2.5 bg-primary hover:bg-orange-600 text-white font-bold rounded-lg transition-colors flex items-center gap-2"
+                type="button" onclick="document.getElementById('dataset-input').click()">
+                <span class="material-symbols-outlined text-sm">file_open</span>
+                Pilih File
+            </button>
+        </div>
+    </section>
+
+    <section class="flex flex-wrap gap-4">
+        <button id="btn-preprocess" onclick="runAdminAction('/admin/preprocess', 'Preprocessing')"
+            class="flex-1 min-w-[200px] py-4 bg-primary hover:bg-orange-600 text-white font-bold rounded-xl shadow-lg shadow-primary/10 transition-all flex items-center justify-center gap-3"
+            type="button">
+            <span class="material-symbols-outlined">bolt</span>
+            Jalankan Preprocessing
+        </button>
+        <button id="btn-train-pbf" onclick="runAdminAction('/admin/train_pbf', 'Pelatihan PBF')"
+            class="flex-1 min-w-[200px] py-4 bg-primary hover:bg-orange-600 text-white font-bold rounded-xl shadow-lg shadow-primary/10 transition-all flex items-center justify-center gap-3"
+            type="button">
+            <span class="material-symbols-outlined">sync</span>
+            Perbarui PBF
+        </button>
+        <button id="btn-train-cbf" onclick="runAdminAction('/admin/train_cbf', 'Pelatihan CBF')"
+            class="flex-1 min-w-[200px] py-4 bg-primary hover:bg-orange-600 text-white font-bold rounded-xl shadow-lg shadow-primary/10 transition-all flex items-center justify-center gap-3"
+            type="button">
+            <span class="material-symbols-outlined">hub</span>
+            Perbarui Hybrid CBF
+        </button>
+    </section>
+
+    <!-- Pipeline Status Output -->
+    <section id="admin-status-panel" class="hidden space-y-2">
+        <h3 class="text-lg font-bold flex items-center gap-2">
+            <span class="material-symbols-outlined text-primary">terminal</span>
+            Output Proses
+        </h3>
+        <div id="admin-status-output"
+            class="rounded-xl border border-slate-200 dark:border-white/10 bg-slate-100 dark:bg-black/60 p-6 font-mono text-sm text-slate-600 dark:text-slate-300 whitespace-pre-wrap max-h-64 overflow-y-auto custom-scrollbar">
+            Menunggu aksi...
+        </div>
+    </section>
+
+    <section class="space-y-4">
+        <div class="flex items-center justify-between px-2">
+            <h3 class="text-lg font-bold flex items-center gap-2">
+                <span class="material-symbols-outlined text-primary">visibility</span>
+                Pratinjau Data: <span
+                    class="text-primary underline underline-offset-4 decoration-primary/30">kuliner_clean.csv</span>
+            </h3>
+            <div id="table-info" class="text-xs text-slate-600 dark:text-slate-500 font-mono">Memuat entri...</div>
+        </div>
+
+        <div class="rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-black/40 overflow-hidden shadow-sm">
+            <div class="overflow-x-auto custom-scrollbar">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="border-b border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/5">
+                            <th class="px-6 py-4 text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-400">ID</th>
+                            <th class="px-6 py-4 text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-400">Nama</th>
+                            <th class="px-6 py-4 text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-400">Jenis
+                            </th>
+                            <th class="px-6 py-4 text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-400">Alamat
+                            </th>
+                            <th class="px-6 py-4 text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-400">Rating</th>
+                            <th class="px-6 py-4 text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-400">Ulasan</th>
+                            <th class="px-6 py-4 text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-400">Terakhir
+                                Sinkronisasi
+                            </th>
+                        </tr>
+                    </thead>
+                    <tbody id="dataTableBody" class="divide-y divide-white/5">
+                        <tr class="hover:bg-slate-50 dark:hover:bg-white/5 transition-colors">
+                            <td colspan="7" class="px-6 py-4 font-mono text-center text-slate-500 dark:text-slate-400 text-sm">Memuat
+                                data...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="px-6 py-4 bg-slate-50/50 dark:bg-white/5 flex items-center justify-between">
+                <button id="btn-prev-page"
+                    class="text-xs font-bold text-slate-500 hover:text-primary transition-colors flex items-center gap-1 disabled:opacity-50 disabled:cursor-not-allowed"
+                    type="button" disabled>
+                    <span class="material-symbols-outlined text-sm">chevron_left</span> Sebelumnya
+                </button>
+                <div id="pagination-numbers" class="flex gap-2">
+                    <!-- Pagination numbers injected here -->
+                </div>
+                <button id="btn-next-page"
+                    class="text-xs font-bold text-slate-500 hover:text-primary transition-colors flex items-center gap-1 disabled:opacity-50 disabled:cursor-not-allowed"
+                    type="button" disabled>
+                    Berikutnya <span class="material-symbols-outlined text-sm">chevron_right</span>
+                </button>
+            </div>
+        </div>
+    </section>
+</main>
+
+<footer class="max-w-7xl mx-auto px-6 py-8 border-t border-white/5 mt-10">
+    <div class="flex justify-between items-center opacity-40 grayscale">
+        <p class="text-[10px] font-mono tracking-widest uppercase">Kuliner Klaten Admin</p>
+    </div>
+</footer>
+
+<!-- Modal Panduan Format Dataset -->
+<div id="guide-modal" class="fixed inset-0 z-[100] hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+    <div
+        class="bg-[#1a1a1a] rounded-xl border border-white/10 w-full max-w-4xl max-h-[90vh] flex flex-col overflow-hidden shadow-2xl relative">
+        <!-- Header -->
+        <div class="px-6 py-4 border-b border-white/10 flex justify-between items-center bg-black/40 shrink-0">
+            <h3 class="text-xl font-bold text-white flex items-center gap-2">
+                <span class="material-symbols-outlined text-orange-500">menu_book</span>
+                Panduan Format Dataset
+            </h3>
+            <button onclick="closeGuideModal()"
+                class="text-slate-400 hover:text-white hover:bg-white/10 p-1 rounded-lg transition-colors">
+                <span class="material-symbols-outlined">close</span>
+            </button>
+        </div>
+
+        <!-- Tabs Nav -->
+        <div class="flex border-b border-white/10 bg-black/20 shrink-0">
+            <button onclick="switchGuideTab('tab-mapping')" id="btn-tab-mapping"
+                class="flex-1 py-3 text-sm font-bold text-orange-500 border-b-2 border-orange-500 transition-colors uppercase tracking-wider">1.
+                Pemetaan Kolom</button>
+            <button onclick="switchGuideTab('tab-excel')" id="btn-tab-excel"
+                class="flex-1 py-3 text-sm font-bold text-slate-400 border-b-2 border-transparent hover:text-slate-200 transition-colors uppercase tracking-wider">2.
+                Prosedur Excel</button>
+        </div>
+
+        <!-- Scrollable Content -->
+        <div class="p-6 overflow-y-auto custom-scrollbar flex-1 space-y-6">
+            <!-- TAB 1: Pemetaan Kolom -->
+            <div id="tab-mapping" class="block space-y-8 animate-in fade-in duration-300">
+                <!-- Data Mentah Hasil Scraping -->
+                <div class="space-y-3">
+                    <p class="font-bold text-slate-200 text-lg flex items-center gap-2"><span
+                            class="material-symbols-outlined text-orange-500 text-sm">data_object</span> Data Mentah
+                        Hasil Scraping</p>
+                    <img src="/static/img/guide/step1-before.png" alt="Data Mentah Hasil Scraping"
+                        class="w-full object-contain rounded-lg border border-gray-700 my-2 cursor-zoom-in hover:border-orange-500 transition-colors"
+                        onclick="zoomImage(this.src)">
+                </div>
+
+                <!-- Table Panduan Mapping -->
+                <div class="space-y-3">
+                    <p class="font-bold text-slate-200 text-lg flex items-center gap-2"><span
+                            class="material-symbols-outlined text-orange-500 text-sm">view_column</span> Tabel Panduan
+                        Pemetaan (A-M)</p>
+                    <div class="overflow-x-auto rounded-lg border border-white/10 bg-black/50">
+                        <table class="w-full text-sm text-left text-slate-300">
+                            <thead class="text-xs text-slate-400 bg-white/5 uppercase font-bold tracking-wider">
+                                <tr>
+                                    <th class="px-6 py-4 border-b border-white/10">Kolom</th>
+                                    <th class="px-6 py-4 border-b border-white/10 border-r border-r-white/5">Atribut
+                                    </th>
+                                    <th class="px-6 py-4 border-b border-white/10">Kolom</th>
+                                    <th class="px-6 py-4 border-b border-white/10">Atribut</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-white/5">
+                                <tr class="hover:bg-white/5 transition-colors">
+                                    <td class="px-6 py-3 font-mono text-orange-400 font-bold">A</td>
+                                    <td class="px-6 py-3 border-r border-white/5 font-medium">url</td>
+                                    <td class="px-6 py-3 font-mono text-orange-400 font-bold">H</td>
+                                    <td class="px-6 py-3 font-medium">alamat</td>
+                                </tr>
+                                <tr class="hover:bg-white/5 transition-colors">
+                                    <td class="px-6 py-3 font-mono text-orange-400 font-bold">B</td>
+                                    <td class="px-6 py-3 border-r border-white/5 font-medium">nama_tempat</td>
+                                    <td class="px-6 py-3 font-mono text-orange-400 font-bold">I</td>
+                                    <td class="px-6 py-3 font-medium">status</td>
+                                </tr>
+                                <tr class="hover:bg-white/5 transition-colors">
+                                    <td class="px-6 py-3 font-mono text-orange-400 font-bold">C</td>
+                                    <td class="px-6 py-3 border-r border-white/5 font-medium">rating</td>
+                                    <td class="px-6 py-3 font-mono text-orange-400 font-bold">J</td>
+                                    <td class="px-6 py-3 font-medium">jam_operasional</td>
+                                </tr>
+                                <tr class="hover:bg-white/5 transition-colors">
+                                    <td class="px-6 py-3 font-mono text-orange-400 font-bold">D</td>
+                                    <td class="px-6 py-3 border-r border-white/5 font-medium">jumlah_review</td>
+                                    <td class="px-6 py-3 font-mono text-orange-400 font-bold">K</td>
+                                    <td class="px-6 py-3 font-medium">url_gambar</td>
+                                </tr>
+                                <tr class="hover:bg-white/5 transition-colors">
+                                    <td class="px-6 py-3 font-mono text-orange-400 font-bold">E</td>
+                                    <td class="px-6 py-3 border-r border-white/5 font-medium">rentang_harga</td>
+                                    <td class="px-6 py-3 font-mono text-orange-400 font-bold">L</td>
+                                    <td class="px-6 py-3 font-medium">review</td>
+                                </tr>
+                                <tr class="hover:bg-white/5 transition-colors">
+                                    <td class="px-6 py-3 font-mono text-orange-400 font-bold">F</td>
+                                    <td class="px-6 py-3 border-r border-white/5 font-medium">jenis_masakan</td>
+                                    <td class="px-6 py-3 font-mono text-orange-400 font-bold">M</td>
+                                    <td class="px-6 py-3 font-medium">jenis_kuliner</td>
+                                </tr>
+                                <tr class="hover:bg-white/5 transition-colors">
+                                    <td class="px-6 py-3 font-mono text-orange-400 font-bold">G</td>
+                                    <td class="px-6 py-3 border-r border-white/5 font-medium">ikon</td>
+                                    <td class="px-6 py-3 font-mono text-orange-400 font-bold"></td>
+                                    <td class="px-6 py-3 font-medium"></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Hasil Setelah Mapping -->
+                <div class="space-y-3">
+                    <p class="font-bold text-slate-200 text-lg flex items-center gap-2"><span
+                            class="material-symbols-outlined text-green-500 text-sm">check_circle</span> Hasil Setelah
+                        Pemetaan</p>
+                    <img src="/static/img/guide/step1-after.png" alt="Hasil Setelah Mapping"
+                        class="w-full object-contain rounded-lg border border-gray-700 my-2 cursor-zoom-in hover:border-orange-500 transition-colors"
+                        onclick="zoomImage(this.src)">
+                </div>
+            </div>
+
+            <!-- TAB 2: Prosedur Excel -->
+            <div id="tab-excel" class="hidden space-y-10 animate-in fade-in duration-300">
+                <!-- Step 1 -->
+                <div class="space-y-3">
+                    <div class="flex items-center gap-3">
+                        <span
+                            class="flex items-center justify-center w-8 h-8 rounded-full bg-orange-500/20 border border-orange-500/50 text-orange-500 text-sm font-bold shrink-0">1</span>
+                        <p class="text-slate-200 text-lg">Buka Excel dan buat workbook kosong baru.</p>
+                    </div>
+                    <img src="/static/img/guide/step2-1.png" alt="Langkah 1"
+                        class="w-full object-contain rounded-lg border border-gray-700 my-2 ml-11 max-w-[calc(100%-2.75rem)] cursor-zoom-in hover:border-orange-500 transition-colors"
+                        onclick="zoomImage(this.src)">
+                </div>
+
+                <!-- Step 2 -->
+                <div class="space-y-3">
+                    <div class="flex items-center gap-3">
+                        <span
+                            class="flex items-center justify-center w-8 h-8 rounded-full bg-orange-500/20 border border-orange-500/50 text-orange-500 text-sm font-bold shrink-0">2</span>
+                        <p class="text-slate-200 text-lg">Buka tab <span
+                                class="font-bold text-white bg-white/10 px-2 py-0.5 rounded">Data</span> > <span
+                                class="font-bold text-white bg-white/10 px-2 py-0.5 rounded">Dari Teks/CSV</span>.</p>
+                    </div>
+                    <img src="/static/img/guide/step2-2.png" alt="Langkah 2"
+                        class="w-full object-contain rounded-lg border border-gray-700 my-2 ml-11 max-w-[calc(100%-2.75rem)] cursor-zoom-in hover:border-orange-500 transition-colors"
+                        onclick="zoomImage(this.src)">
+                </div>
+
+                <!-- Step 3 -->
+                <div class="space-y-3">
+                    <div class="flex items-center gap-3">
+                        <span
+                            class="flex items-center justify-center w-8 h-8 rounded-full bg-orange-500/20 border border-orange-500/50 text-orange-500 text-sm font-bold shrink-0">3</span>
+                        <p class="text-slate-200 text-lg">Pilih file CSV hasil pemetaan, klik <span
+                                class="font-bold text-white bg-white/10 px-2 py-0.5 rounded">Buka</span>.</p>
+                    </div>
+                    <img src="/static/img/guide/step2-3.png" alt="Langkah 3"
+                        class="w-full object-contain rounded-lg border border-gray-700 my-2 ml-11 max-w-[calc(100%-2.75rem)] cursor-zoom-in hover:border-orange-500 transition-colors"
+                        onclick="zoomImage(this.src)">
+                </div>
+
+                <!-- Step 4 -->
+                <div class="space-y-3">
+                    <div class="flex items-start gap-3 bg-red-500/5 border border-red-500/20 p-4 rounded-xl -ml-4">
+                        <span
+                            class="flex items-center justify-center w-8 h-8 rounded-full bg-red-500/20 border border-red-500/50 text-red-500 text-sm font-bold shrink-0 mt-0.5">4</span>
+                        <div>
+                            <p class="text-slate-200 text-lg"><strong
+                                    class="text-red-400 uppercase tracking-widest text-sm mr-2">Penting:</strong> Pada
+                                jendela pratinjau, ubah <strong>Deteksi Tipe Data</strong> menjadi <span
+                                    class="text-orange-400 font-mono bg-orange-400/10 border border-orange-400/20 px-1.5 py-0.5 rounded mx-1">Jangan
+                                    deteksi tipe data</span> agar format harga tidak rusak, lalu klik <span
+                                    class="font-bold text-white bg-white/10 px-2 py-0.5 rounded">Muat</span>.</p>
+                            <img src="/static/img/guide/step2-4.png" alt="Langkah 4"
+                                class="w-full object-contain rounded-lg border border-red-500/30 mt-4 cursor-zoom-in hover:border-red-500 transition-colors shadow-[0_0_15px_rgba(239,68,68,0.1)]"
+                                onclick="zoomImage(this.src)">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Step 5 -->
+                <div class="space-y-3">
+                    <div class="flex items-center gap-3">
+                        <span
+                            class="flex items-center justify-center w-8 h-8 rounded-full bg-orange-500/20 border border-orange-500/50 text-orange-500 text-sm font-bold shrink-0">5</span>
+                        <p class="text-slate-200 text-lg">Simpan sebagai file dengan format <span
+                                class="font-bold text-white bg-white/10 px-2 py-0.5 rounded">CSV UTF-8 (Dipisahkan
+                                Koma)</span>.</p>
+                    </div>
+                    <img src="/static/img/guide/step2-5.png" alt="Langkah 5"
+                        class="w-full object-contain rounded-lg border border-gray-700 my-2 ml-11 max-w-[calc(100%-2.75rem)] cursor-zoom-in hover:border-orange-500 transition-colors"
+                        onclick="zoomImage(this.src)">
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function openGuideModal() {
+        const modal = document.getElementById('guide-modal');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+        document.body.style.overflow = 'hidden';
+    }
+
+    function closeGuideModal() {
+        const modal = document.getElementById('guide-modal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+        document.body.style.overflow = '';
+    }
+
+    function switchGuideTab(tabId) {
+        document.getElementById('tab-mapping').classList.add('hidden');
+        document.getElementById('tab-mapping').classList.remove('block');
+        document.getElementById('tab-excel').classList.add('hidden');
+        document.getElementById('tab-excel').classList.remove('block');
+
+        const btnMapping = document.getElementById('btn-tab-mapping');
+        const btnExcel = document.getElementById('btn-tab-excel');
+
+        const inactiveClass = "flex-1 py-3 text-sm font-bold text-slate-400 border-b-2 border-transparent hover:text-slate-200 transition-colors uppercase tracking-wider";
+        const activeClass = "flex-1 py-3 text-sm font-bold text-orange-500 border-b-2 border-orange-500 transition-colors uppercase tracking-wider";
+
+        btnMapping.className = inactiveClass;
+        btnExcel.className = inactiveClass;
+
+        document.getElementById(tabId).classList.remove('hidden');
+        document.getElementById(tabId).classList.add('block');
+
+        if (tabId === 'tab-mapping') {
+            btnMapping.className = activeClass;
+        } else {
+            btnExcel.className = activeClass;
+        }
+    }
+
+    function zoomImage(src) {
+        window.open(src, '_blank');
+    }
+
+    document.getElementById('guide-modal').addEventListener('click', function (e) {
+        if (e.target === this) {
+            closeGuideModal();
+        }
+    });
+</script>
+{% endblock %}

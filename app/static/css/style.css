@@ -1,0 +1,18 @@
+/* Custom overrides mapping if needed */
+body {
+    background-color: #000000;
+}
+
+/* Custom scrollbar for webkit to match the theme */
+::-webkit-scrollbar {
+    width: 8px;
+}
+::-webkit-scrollbar-track {
+    background: #000;
+}
+::-webkit-scrollbar-thumb {
+    background: #ff6600;
+}
+::-webkit-scrollbar-thumb:hover {
+    background: #cc5200;
+}

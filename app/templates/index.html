@@ -1,0 +1,608 @@
+{% extends 'base.html' %}
+
+{% block title %}Klaten Kuliner{% endblock %}
+
+{% block head_extra %}
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css" />
+<style>
+    .jumbotron-swiper {
+        width: 100%;
+        height: 400px;
+        border-radius: 1rem;
+        z-index: 0;
+    }
+
+    @media (min-width: 768px) {
+        .jumbotron-swiper {
+            height: 500px;
+        }
+    }
+
+    .swiper-slide {
+        position: relative;
+        overflow: hidden;
+        border-radius: 1rem;
+    }
+
+    .swiper-slide img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .swiper-overlay {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(to top, rgba(0, 0, 0, 0.9) 0%, rgba(0, 0, 0, 0.5) 50%, rgba(0, 0, 0, 0.3) 100%);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        padding: 2rem;
+    }
+
+    /* Navigation arrows fade on hover */
+    .jumbotron-swiper .swiper-button-next,
+    .jumbotron-swiper .swiper-button-prev {
+        opacity: 0;
+        transition: opacity 0.3s ease;
+        color: #ff6600;
+        /* primary */
+    }
+
+    .jumbotron-swiper:hover .swiper-button-next,
+    .jumbotron-swiper:hover .swiper-button-prev {
+        opacity: 1;
+    }
+
+    .swiper-pagination-bullet {
+        background-color: white;
+        opacity: 0.5;
+    }
+
+    .swiper-pagination-bullet-active {
+        background-color: #ff6600 !important;
+        opacity: 1;
+    }
+
+    html {
+        scroll-behavior: smooth;
+    }
+
+    /* ── Transparency Mode Toggle (iOS-style) ── */
+    .toggle-container {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 10px 16px;
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 12px;
+        backdrop-filter: blur(8px);
+        transition: all 0.3s ease;
+    }
+
+    .toggle-container:hover {
+        border-color: rgba(255, 255, 255, 0.15);
+        background: rgba(255, 255, 255, 0.05);
+    }
+
+    .toggle-switch {
+        position: relative;
+        width: 48px;
+        height: 26px;
+        flex-shrink: 0;
+    }
+
+    .toggle-switch input {
+        opacity: 0;
+        width: 0;
+        height: 0;
+    }
+
+    .toggle-slider {
+        position: absolute;
+        inset: 0;
+        cursor: pointer;
+        background: #334155;
+        border-radius: 26px;
+        transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+        box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.3);
+    }
+
+    .toggle-slider::before {
+        content: "";
+        position: absolute;
+        width: 20px;
+        height: 20px;
+        left: 3px;
+        bottom: 3px;
+        background: white;
+        border-radius: 50%;
+        transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+        box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
+    }
+
+    .toggle-switch input:checked+.toggle-slider {
+        background: linear-gradient(135deg, #06b6d4, #22d3ee);
+        box-shadow: 0 0 12px rgba(6, 182, 212, 0.4);
+    }
+
+    .toggle-switch input:checked+.toggle-slider::before {
+        transform: translateX(22px);
+    }
+
+    .toggle-label {
+        font-size: 13px;
+        font-weight: 600;
+        color: #94a3b8;
+        letter-spacing: 0.02em;
+        user-select: none;
+        transition: color 0.3s ease;
+    }
+
+    .toggle-container:has(input:checked) .toggle-label {
+        color: #22d3ee;
+    }
+
+    .toggle-badge {
+        font-size: 10px;
+        font-weight: 700;
+        padding: 2px 8px;
+        border-radius: 6px;
+        background: rgba(6, 182, 212, 0.15);
+        color: #22d3ee;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        opacity: 0;
+        transform: translateX(-8px);
+        transition: all 0.3s ease;
+    }
+
+    .toggle-container:has(input:checked) .toggle-badge {
+        opacity: 1;
+        transform: translateX(0);
+    }
+
+    /* Score columns */
+    .score-col {
+        display: none;
+    }
+
+    .score-col.active {
+        display: table-cell;
+    }
+
+    .score-value {
+        font-family: 'JetBrains Mono', 'Fira Code', 'Consolas', monospace;
+        font-size: 13px;
+        font-weight: 600;
+        letter-spacing: 0.03em;
+    }
+
+    .score-pbf {
+        color: #34d399;
+    }
+
+    .score-cosine {
+        color: #60a5fa;
+    }
+
+    .score-final {
+        color: #a78bfa;
+    }
+
+    .recommendation-table tbody.table-fade-in,
+    .recommendation-table tbody.htmx-swapping,
+    .recommendation-table tbody.htmx-settling {
+        animation: tableFadeIn 0.4s ease-out forwards;
+    }
+
+    @keyframes tableFadeIn {
+        from {
+            opacity: 0;
+        }
+
+        to {
+            opacity: 1;
+        }
+    }
+</style>
+{% endblock %}
+{% block content %}
+<div class="max-w-6xl mx-auto px-6 py-8">
+    <header class="flex items-center justify-between py-6 border-b border-slate-200 dark:border-white/10">
+        <div class="flex items-center gap-2">
+            <span class="material-symbols-outlined text-primary text-3xl">restaurant</span>
+            <h1 class="text-2xl font-bold tracking-tight text-slate-800 dark:text-white">Klaten <span
+                    class="text-primary">Kuliner</span></h1>
+        </div>
+        <div class="flex items-center gap-4">
+            <!-- Tombol Alih Tema (Mode Cerah/Malam) -->
+            <button onclick="toggleTheme()"
+                class="p-2.5 rounded-xl bg-slate-200/50 dark:bg-white/5 text-slate-600 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-white/10 hover:text-primary dark:hover:text-primary transition-all duration-300 focus:outline-none"
+                aria-label="Alih Tema">
+                <span class="material-symbols-outlined theme-toggle-icon">light_mode</span>
+            </button>
+            <button onclick="document.getElementById('loginModal').classList.remove('hidden')"
+                class="border-2 border-primary text-primary hover:bg-primary hover:text-white px-6 py-2 rounded-lg font-bold transition-colors duration-200">
+                Login Admin
+            </button>
+        </div>
+    </header>
+
+    <section class="flex flex-col items-center justify-center py-10">
+        <div class="w-full relative mb-10 group rounded-2xl shadow-2xl overflow-hidden border border-white/5">
+            <!-- Swiper -->
+            <div class="swiper jumbotron-swiper">
+                <div class="swiper-wrapper">
+                    <div class="swiper-slide">
+                        <img src="{{ url_for('static', filename='images/jumbotron/slide1.png') }}"
+                            alt="Kuliner Klaten 1">
+                        <div class="swiper-overlay">
+                            <h2
+                                class="text-3xl md:text-5xl lg:text-6xl font-extrabold text-white leading-tight max-w-4xl drop-shadow-xl">
+                                Sistem Rekomendasi Kuliner Kabupaten Klaten
+                            </h2>
+                            <p class="text-slate-200 mt-4 md:mt-6 text-lg md:text-xl drop-shadow-md max-w-2xl">
+                                Temukan rekomendasi tempat makan yang sesuai dengan selera Anda.
+                                Yuk, mulai jelajahi kuliner terbaik di Kabupaten Klaten.
+                            </p>
+                            <a href="#search-section"
+                                class="mt-8 bg-orange-500 hover:brightness-110 text-white font-bold py-3 px-8 rounded-full shadow-lg transition-all transform hover:scale-105">
+                                Mulai Eksplorasi
+                            </a>
+                        </div>
+                    </div>
+                    <div class="swiper-slide">
+                        <img src="{{ url_for('static', filename='images/jumbotron/slide2.png') }}"
+                            alt="Kuliner Klaten 2">
+                        <div class="swiper-overlay">
+                            <h2
+                                class="text-3xl md:text-5xl lg:text-6xl font-extrabold text-white leading-tight max-w-4xl drop-shadow-xl">
+                                Sistem Rekomendasi Kuliner Kabupaten Klaten
+                            </h2>
+                            <p class="text-slate-200 mt-4 md:mt-6 text-lg md:text-xl drop-shadow-md max-w-2xl">
+                                Nikmati kemudahan mencari rekomendasi kuliner di Kabupaten Klaten.
+                                Cukup pilih sesuai selera, lalu mulai perjalanan rasa Anda.
+                            </p>
+                            <a href="#search-section"
+                                class="mt-8 bg-orange-500 hover:brightness-110 text-white font-bold py-3 px-8 rounded-full shadow-lg transition-all transform hover:scale-105">
+                                Mulai Eksplorasi
+                            </a>
+                        </div>
+                    </div>
+                    <div class="swiper-slide">
+                        <img src="{{ url_for('static', filename='images/jumbotron/slide3.png') }}"
+                            alt="Kuliner Klaten 3">
+                        <div class="swiper-overlay">
+                            <h2
+                                class="text-3xl md:text-5xl lg:text-6xl font-extrabold text-white leading-tight max-w-4xl drop-shadow-xl">
+                                Sistem Rekomendasi Kuliner Kabupaten Klaten
+                            </h2>
+                            <p class="text-slate-200 mt-4 md:mt-6 text-lg md:text-xl drop-shadow-md max-w-2xl">
+                                Sugeng rawuh ing Klaten Kuliner.
+                            </p>
+                            <a href="#search-section"
+                                class="mt-8 bg-orange-500 hover:brightness-110 text-white font-bold py-3 px-8 rounded-full shadow-lg transition-all transform hover:scale-105">
+                                Mulai Eksplorasi
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                <!-- Pagination -->
+                <div class="swiper-pagination"></div>
+                <!-- Navigation -->
+                <div class="swiper-button-next"></div>
+                <div class="swiper-button-prev"></div>
+            </div>
+        </div>
+
+        <div id="search-section"
+            class="w-full max-w-2xl relative z-20 mt-4 transition-transform duration-300 hover:scale-[1.01]">
+            <div class="absolute inset-y-0 left-0 pl-6 flex items-center pointer-events-none">
+                <span class="material-symbols-outlined text-primary text-3xl font-bold drop-shadow-md">search</span>
+            </div>
+            <input id="search-input"
+                class="w-full bg-white dark:bg-slate-900 border-2 border-slate-200 dark:border-slate-700/50 focus:border-primary rounded-xl py-5 pl-[4.5rem] pr-6 text-lg outline-none transition-all text-slate-800 dark:text-white placeholder:text-slate-400 shadow-2xl"
+                placeholder="Cari kuliner sesuai selera Anda (misal: soto enak murah).." type="text" />
+        </div>
+        <div id="did-you-mean-container"
+            class="{% if is_query_corrected %}{% else %}hidden{% endif %} w-full max-w-2xl mt-3 text-left pl-2 relative z-20">
+            <p class="text-sm text-slate-300">
+                Mungkin maksud Anda: <button id="did-you-mean-btn"
+                    class="text-primary hover:underline font-semibold focus:outline-none transition-colors">{{
+                    corrected_query|default('') }}</button>
+            </p>
+        </div>
+    </section>
+
+    <section class="pb-20">
+        <div id="fallback-alert"
+            class="hidden mb-6 bg-yellow-500/10 border border-yellow-500/30 text-yellow-500 px-6 py-4 rounded-xl flex items-center gap-3 shadow-lg backdrop-blur-sm">
+            <span class="material-symbols-outlined">info</span>
+            <p class="font-medium">Kata kunci tidak ditemukan. Menampilkan kuliner populer di Klaten.</p>
+        </div>
+
+        <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-8 gap-4">
+            <h3 id="table-title" class="text-2xl font-bold dark:text-white">
+                {% if query_aktif and not is_fallback %}
+                Rekomendasi Kuliner Berdasarkan Pencarian Anda <span class="text-primary">"{{
+                    active_query|default(query_aktif) }}"</span>
+                {% else %}
+                Rekomendasi Kuliner Populer di Kabupaten Klaten
+                {% endif %}
+            </h3>
+            <div class="toggle-container" id="transparency-toggle-container">
+                <label class="toggle-switch">
+                    <input type="checkbox" id="transparency-toggle">
+                    <span class="toggle-slider"></span>
+                </label>
+                <span class="toggle-label">Tampilkan Skor Algoritma</span>
+                <span class="toggle-badge">Dev Mode</span>
+            </div>
+        </div>
+
+        <div
+            class="overflow-x-auto rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-slate-900/20 backdrop-blur-sm">
+            <table class="w-full text-left border-collapse recommendation-table">
+                <thead>
+                    <tr class="bg-slate-50 dark:bg-white/5 border-b border-slate-200 dark:border-white/10">
+                        {# ── PENAMBAHAN KOLOM RANK / NOMOR URUT DINAMIS ── #}
+                        {# Menampilkan nomor urut baris rekomendasi (1-30) berdasarkan index loop untuk mempermudah
+                        dosen penguji melacak keakuratan posisi item relevan #}
+                        <th
+                            class="px-6 py-5 text-sm font-bold uppercase tracking-wider text-slate-700 dark:text-slate-400 text-center w-16">
+                            Rank</th>
+                        <th
+                            class="px-6 py-5 text-sm font-bold uppercase tracking-wider text-slate-700 dark:text-slate-400">
+                            Nama</th>
+                        <th
+                            class="px-6 py-5 text-sm font-bold uppercase tracking-wider text-slate-700 dark:text-slate-400">
+                            Jenis</th>
+                        <th
+                            class="px-6 py-5 text-sm font-bold uppercase tracking-wider text-slate-700 dark:text-slate-400">
+                            Rating</th>
+                        <th
+                            class="px-6 py-5 text-sm font-bold uppercase tracking-wider text-slate-700 dark:text-slate-400">
+                            Ulasan</th>
+                        <th
+                            class="px-6 py-5 text-sm font-bold uppercase tracking-wider text-slate-700 dark:text-slate-400">
+                            Harga</th>
+                        <th
+                            class="px-6 py-5 text-sm font-bold uppercase tracking-wider text-slate-700 dark:text-slate-400">
+                            Alamat</th>
+                        {% if query_aktif %}
+                        <th
+                            class="px-6 py-5 text-sm font-bold uppercase tracking-wider text-slate-700 dark:text-slate-400 feedback-header text-center">
+                            Feedback</th>
+                        {% endif %}
+                        <th class="px-6 py-5 text-sm font-bold uppercase tracking-wider score-col"
+                            style="color: #34d399;">PBF Score</th>
+                        <th class="px-6 py-5 text-sm font-bold uppercase tracking-wider score-col"
+                            style="color: #60a5fa;">Similarity</th>
+                        <th class="px-6 py-5 text-sm font-bold uppercase tracking-wider score-col"
+                            style="color: #a78bfa;">Final Score</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-200 dark:divide-white/10">
+                    {% for item in recommendations|default([]) %}
+                    <tr class="hover:bg-slate-50 dark:hover:bg-white/5 transition-colors">
+                        {# Kolom ini mengikat nomor urut visual dengan data-rank pada mekanisme evaluasi progresif
+                        frontend. #}
+                        <td class="px-6 py-6 text-center text-sm font-bold text-slate-500 dark:text-slate-400 w-16">{{
+                            loop.index }}</td>
+                        <td class="px-6 py-6 font-semibold dark:text-white">{{ item.name }}</td>
+                        <td class="px-6 py-6">
+                            <span
+                                class="bg-primary/20 text-primary px-3 py-1 rounded-md text-sm font-medium border border-primary/30">{{
+                                item.category }}</span>
+                        </td>
+                        <td class="px-6 py-6">
+                            <div class="flex items-center gap-1 text-primary">
+                                <span class="material-symbols-outlined fill-icon text-sm">star</span>
+                                <span class="ml-1 text-slate-600 dark:text-slate-300">{{ item.rating }}</span>
+                            </div>
+                        </td>
+                        <td class="px-6 py-6 text-slate-500 dark:text-slate-400 text-sm">{{ item.reviews }}</td>
+                        <td class="px-6 py-6 font-medium text-primary">{{ item.price_range }}</td>
+                        <td class="px-6 py-6 text-slate-500 dark:text-slate-400 text-sm">
+                            <div class="flex items-start gap-2">
+                                {% if item.url %}
+                                <a href="{{ item.url }}" target="_blank" rel="noopener noreferrer"
+                                    class="text-orange-500 hover:text-orange-400 hover:scale-110 transition-transform transition-colors duration-150 mt-0.5"
+                                    aria-label="Buka lokasi {{ item.name }} di Google Maps">
+                                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+                                        stroke-width="1.8" stroke="currentColor" class="w-4 h-4">
+                                        <path stroke-linecap="round" stroke-linejoin="round"
+                                            d="M12 21s-7-4.5-7-11a7 7 0 1114 0c0 6.5-7 11-7 11z" />
+                                        <circle cx="12" cy="10" r="2.5" />
+                                    </svg>
+                                </a>
+                                {% else %}
+                                <span class="text-slate-500 mt-0.5" aria-hidden="true">
+                                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+                                        stroke-width="1.8" stroke="currentColor" class="w-4 h-4">
+                                        <path stroke-linecap="round" stroke-linejoin="round"
+                                            d="M12 21s-7-4.5-7-11a7 7 0 1114 0c0 6.5-7 11-7 11z" />
+                                        <circle cx="12" cy="10" r="2.5" />
+                                    </svg>
+                                </span>
+                                {% endif %}
+                                <span class="italic">{{ item.address }}</span>
+                            </div>
+                        </td>
+                        {% if query_aktif %}
+                        <td class="px-6 py-6 text-center">
+                            <div class="flex items-center justify-center gap-1 rating-container"
+                                data-rank="{{ loop.index }}">
+                                {% for s in [1, 2, 3] %}
+                                <button type="button"
+                                    class="star-btn transition-all duration-200 flex items-center justify-center p-1 rounded-md border border-orange-500/30 text-orange-500/40 hover:border-orange-500 hover:text-orange-500 bg-transparent"
+                                    data-score="{{ s }}">
+                                    <span class="material-symbols-outlined text-lg pointer-events-none"
+                                        style="font-variation-settings: 'FILL' 0">star</span>
+                                </button>
+                                {% endfor %}
+                            </div>
+                        </td>
+                        {% endif %}
+                        <td class="px-6 py-6 score-col"><span class="score-value score-pbf">{{
+                                '%.3f'|format(item.pbf_score|default(0)) }}</span></td>
+                        <td class="px-6 py-6 score-col"><span class="score-value score-cosine">{{
+                                '%.3f'|format(item.cosine_sim|default(0)) }}</span></td>
+                        <td class="px-6 py-6 score-col"><span class="score-value score-final">{{
+                                '%.3f'|format(item.final_score|default(0)) }}</span></td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="{{ 11 if query_aktif else 10 }}"
+                            class="px-6 py-6 text-slate-500 dark:text-slate-400 text-sm text-center">Belum ada
+                            rekomendasi untuk
+                            ditampilkan.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <div class="mt-8 flex justify-center transition-opacity {% if recommendations|length < 10 %}hidden{% endif %}"
+            id="load-more-container">
+            <button
+                class="flex items-center gap-2 text-slate-500 dark:text-slate-400 hover:text-primary font-bold transition-colors"
+                type="button" id="load-more">
+                Tampilkan Rekomendasi Lainnya
+                <span class="material-symbols-outlined">expand_more</span>
+            </button>
+        </div>
+
+        <div id="dynamic-feedback-container">
+            {% if query_aktif %}
+            <div class="mt-8 flex flex-col items-center justify-center transition-opacity"
+                id="submit-feedback-container">
+                <button id="submit-feedback-btn"
+                    class="bg-orange-500 hover:bg-orange-600 text-white font-bold py-3 px-8 rounded-xl shadow-lg transition-colors flex items-center gap-2">
+                    <span class="material-symbols-outlined">send</span> Kirim Feedback Evaluasi
+                </button>
+                <div id="feedback-success-alert"
+                    class="hidden mt-4 bg-green-500/10 border border-green-500/30 text-green-500 px-6 py-3 rounded-xl flex items-center gap-3 shadow-lg backdrop-blur-sm">
+                    <span class="material-symbols-outlined">check_circle</span>
+                    <p class="font-medium text-sm">Feedback berhasil dikirim. Terima kasih atas partisipasi Anda!</p>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </section>
+
+    <footer class="py-12 border-t border-white/10 flex flex-col md:flex-row justify-between items-center gap-6">
+        <div class="text-slate-500 dark:text-slate-400 text-sm">
+            &copy; 2026 Klaten Kuliner
+        </div>
+    </footer>
+
+    <!-- Login Modal -->
+    <div id="loginModal"
+        class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm hidden">
+        <div
+            class="bg-background-light dark:bg-background-dark border border-white/10 rounded-xl p-8 max-w-sm w-full mx-4 shadow-2xl relative">
+            <button onclick="document.getElementById('loginModal').classList.add('hidden')"
+                class="absolute top-4 right-4 text-slate-400 hover:text-primary transition-colors">
+                <span class="material-symbols-outlined">close</span>
+            </button>
+            <h2 class="text-2xl font-bold dark:text-white mb-6 flex flex-col gap-2">
+                <div class="flex items-center gap-2">
+                    <span class="material-symbols-outlined text-primary">admin_panel_settings</span>Admin Login
+                </div>
+                <!-- Pesan Peringatan Otomatis dari Route Protection -->
+                <div id="authRequiredMessage"
+                    class="hidden text-xs font-semibold text-orange-500 bg-orange-500/10 border border-orange-500/20 px-3 py-2 rounded-lg mt-2 flex items-center gap-2">
+                    <span class="material-symbols-outlined text-sm">warning</span>
+                    Silakan login terlebih dahulu
+                </div>
+            </h2>
+            <form id="loginForm" class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-slate-500 dark:text-slate-400 mb-1"
+                        for="username">Username</label>
+                    <input
+                        class="w-full bg-slate-100 dark:bg-slate-900/50 border border-slate-200 dark:border-white/10 focus:border-primary rounded-lg px-4 py-2 outline-none transition-all text-slate-800 dark:text-white placeholder:text-slate-500"
+                        type="text" id="username" name="username" required>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-slate-500 dark:text-slate-400 mb-1"
+                        for="password">Password</label>
+                    <input
+                        class="w-full bg-slate-100 dark:bg-slate-900/50 border border-slate-200 dark:border-white/10 focus:border-primary rounded-lg px-4 py-2 outline-none transition-all text-slate-800 dark:text-white placeholder:text-slate-500"
+                        type="password" id="password" name="password" required>
+                </div>
+                <div id="loginError" class="text-red-500 text-sm hidden">Invalid credentials.</div>
+                <button type="submit"
+                    class="w-full bg-primary hover:bg-orange-600 text-white font-bold py-2.5 rounded-lg transition-colors mt-2 flex items-center justify-center gap-2">
+                    Login
+                </button>
+            </form>
+        </div>
+    </div>
+    <!-- Hidden element to pass flashed messages to JavaScript -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+    <div id="flask-messages" class="hidden" data-messages='{{ messages | tojson | safe }}'></div>
+    {% endif %}
+    {% endwith %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const swiper = new Swiper('.jumbotron-swiper', {
+            loop: true,
+            autoplay: {
+                delay: 6000,
+                disableOnInteraction: false,
+            },
+            pagination: {
+                el: '.swiper-pagination',
+                clickable: true,
+            },
+            navigation: {
+                nextEl: '.swiper-button-next',
+                prevEl: '.swiper-button-prev',
+            },
+            effect: 'fade',
+            fadeEffect: {
+                crossFade: true
+            },
+            speed: 1000,
+        });
+
+        // ── 1. LOGIKA AUTO-TRIGGER MODAL LOGIN (DEBT PROTECTION) ──
+        // Memeriksa keberadaan pesan flash dengan kategori 'auth_required' melalui data attribute
+        const messagesEl = document.getElementById('flask-messages');
+        if (messagesEl) {
+            try {
+                const messages = JSON.parse(messagesEl.dataset.messages);
+                const hasAuthRequired = messages.some(msg => msg[0] === 'auth_required');
+
+                if (hasAuthRequired) {
+                    // Jika akses ilegal terdeteksi, buka modal dan tampilkan pesan peringatan khusus
+                    const loginModal = document.getElementById('loginModal');
+                    const authWarning = document.getElementById('authRequiredMessage');
+
+                    if (loginModal) {
+                        loginModal.classList.remove('hidden');
+                        loginModal.classList.add('flex');
+                    }
+                    if (authWarning) {
+                        authWarning.classList.remove('hidden');
+                    }
+                }
+            } catch (e) {
+                console.error("Error parsing flash messages:", e);
+            }
+        }
+    });
+</script>
+{% endblock %}
